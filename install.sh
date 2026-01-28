@@ -144,6 +144,7 @@ fi
 
 HOOKS_DIR="$CLAUDE_DIR/hooks"
 BIN_DIR="$CLAUDE_DIR/bin"
+SKILLS_DIR="$CLAUDE_DIR/skills"
 SETTINGS_FILE="$CLAUDE_DIR/settings.json"
 
 echo "=== Claude Conversation Indexer ==="
@@ -154,6 +155,7 @@ echo ""
 echo "Creating directories..."
 mkdir -p "$HOOKS_DIR"
 mkdir -p "$BIN_DIR"
+mkdir -p "$SKILLS_DIR"
 mkdir -p "$INDEX_DIR"
 
 # Copy hook script
@@ -166,6 +168,13 @@ echo "Installing utility scripts..."
 cp "$SCRIPT_DIR/search.sh" "$BIN_DIR/claude-search"
 cp "$SCRIPT_DIR/list.sh" "$BIN_DIR/claude-conversations"
 chmod +x "$BIN_DIR/claude-search" "$BIN_DIR/claude-conversations"
+
+# Install skills
+echo "Installing skills..."
+cp -r "$SCRIPT_DIR/skills/search-conversations" "$SKILLS_DIR/"
+cp -r "$SCRIPT_DIR/skills/list-conversations" "$SKILLS_DIR/"
+echo "  Installed /search-conversations skill"
+echo "  Installed /list-conversations skill"
 
 # Update search script to use the correct index directory for project installs
 if [ "$INSTALL_MODE" = "project" ]; then
@@ -310,5 +319,42 @@ else
     echo "~/.claude/bin/claude-search \"your query\""
     echo '```'
     echo '```'
+fi
+echo ""
+
+echo "--- Skills Installed ---"
+echo ""
+echo "You can now use these commands in Claude:"
+echo "  /search-conversations <query>  - Search past conversations"
+echo "  /list-conversations            - List indexed conversations"
+echo ""
+
+# Check for qmd and offer to install
+echo "--- Semantic Search (qmd) ---"
+echo ""
+if command -v qmd &> /dev/null; then
+    echo "qmd is already installed. Semantic search enabled!"
+elif command -v bun &> /dev/null; then
+    echo "qmd provides semantic search (better than text search)."
+    read -p "Install qmd via bun? (y/N) " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        echo "Installing qmd..."
+        bun install -g https://github.com/tobi/qmd
+        echo "qmd installed! Semantic search enabled."
+    else
+        echo "Skipped. You can install later with:"
+        echo "  bun install -g https://github.com/tobi/qmd"
+    fi
+else
+    echo "For semantic search, install qmd:"
+    echo ""
+    echo "  # First install bun (if needed):"
+    echo "  curl -fsSL https://bun.sh/install | bash"
+    echo ""
+    echo "  # Then install qmd:"
+    echo "  bun install -g https://github.com/tobi/qmd"
+    echo ""
+    echo "Without qmd, search falls back to ripgrep (text search)."
 fi
 echo ""
