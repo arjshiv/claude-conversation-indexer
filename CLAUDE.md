@@ -32,17 +32,19 @@ echo 'export PATH="$HOME/.claude/bin:$PATH"' >> ~/.zshrc
 2. **Stop hook**: Saves periodically after Claude responses (every 5 responses)
 3. **Output**: Markdown + JSONL files in `~/.claude/conversation-index/`
 
-## Search Commands
+## Skills
 
-Search previous conversations:
-```bash
-~/.claude/bin/claude-search "how did we implement auth"
-# or if in PATH:
-claude-search "authentication flow"
+After installation, use these commands in Claude:
+
+```
+/search-conversations <query>   # Search past conversations
+/list-conversations             # List indexed conversations
 ```
 
-List all indexed conversations:
+## CLI Commands
+
 ```bash
+~/.claude/bin/claude-search "how did we implement auth"
 ~/.claude/bin/claude-conversations
 ```
 
@@ -51,12 +53,21 @@ List all indexed conversations:
 2. `rg` - Ripgrep text search (fallback)
 3. `grep` - Basic search (last resort)
 
-## Using with qmd (optional)
+## Install qmd (Recommended)
 
-For semantic search, install qmd and index:
+qmd provides semantic search - much better than text matching.
+
+```bash
+# Install bun (if needed)
+curl -fsSL https://bun.sh/install | bash
+
+# Install qmd
+bun install -g https://github.com/tobi/qmd
+```
+
+Optionally, index explicitly or watch for changes:
 ```bash
 qmd index ~/.claude/conversation-index
-# or watch for changes:
 qmd watch ~/.claude/conversation-index
 ```
 
@@ -75,30 +86,26 @@ Edit `~/.claude/hooks/save-conversation.py` to change:
 ```
 ~/.claude/
 ├── bin/
-│   ├── claude-search         # Search script
-│   └── claude-conversations  # List script
+│   ├── claude-search
+│   └── claude-conversations
 ├── hooks/
-│   └── save-conversation.py  # The hook script
+│   └── save-conversation.py
+├── skills/
+│   ├── search-conversations/SKILL.md
+│   └── list-conversations/SKILL.md
 ├── conversation-index/
-│   ├── conv-*.md             # Human-readable
-│   ├── conv-*.jsonl          # Machine-readable
-│   ├── .checkpoint           # Deduplication state
-│   └── .counter              # Save interval counter
-└── settings.json             # Hook configuration
+│   └── conv-*.md, conv-*.jsonl
+└── settings.json
 ```
 
 **Project install** (`<project>/.claude/`):
 ```
-my-project/
-└── .claude/
-    ├── bin/
-    │   ├── claude-search
-    │   └── claude-conversations
-    ├── hooks/
-    │   └── save-conversation.py
-    ├── conversation-index/    # (gitignored)
-    │   └── ...
-    └── settings.json
+my-project/.claude/
+├── bin/
+├── hooks/
+├── skills/
+├── conversation-index/  # (gitignored)
+└── settings.json
 ```
 
 ## Add to Your CLAUDE.md
