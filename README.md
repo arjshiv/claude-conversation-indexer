@@ -6,9 +6,10 @@ Hook system for saving Claude Code conversations to enable semantic search via `
 
 ## What It Does
 
-- **PreCompact hook**: Saves conversation when context is filling up (before compaction)
-- **Stop hook**: Saves periodically after Claude responses (every 5 responses)
-- **Output**: Markdown + JSONL files for semantic search
+- **Hooks**: Automatically save conversations before compaction and periodically during sessions
+- **Skills**: `/search-conversations` and `/list-conversations` commands for Claude
+- **Search**: Semantic search via qmd, with ripgrep fallback
+- **Output**: Markdown + JSONL files in `.claude/conversation-index/`
 
 ## Install
 
@@ -30,10 +31,20 @@ If found, installs to project `.claude/`. Otherwise installs globally to `~/.cla
 ./install.sh --project ~/my-proj   # Force project (specific path)
 ```
 
-## Search
+## Skills
+
+After installation, you can use these commands in Claude:
+
+```
+/search-conversations <query>   # Search past conversations
+/list-conversations             # List indexed conversations
+```
+
+## CLI Search
 
 ```bash
 ~/.claude/bin/claude-search "your query"
+~/.claude/bin/claude-conversations
 ```
 
 Uses (in order of priority):
@@ -41,11 +52,19 @@ Uses (in order of priority):
 2. `rg` - Ripgrep text search
 3. `grep` - Basic search (fallback)
 
-## List Conversations
+## Install qmd (Recommended)
+
+qmd provides semantic search - much better than text matching for finding relevant context.
 
 ```bash
-~/.claude/bin/claude-conversations
+# Install bun (if needed)
+curl -fsSL https://bun.sh/install | bash
+
+# Install qmd
+bun install -g https://github.com/tobi/qmd
 ```
+
+The installer will prompt to install qmd if bun is available.
 
 ## Uninstall
 
@@ -65,6 +84,11 @@ After install:
 │   └── claude-conversations
 ├── hooks/
 │   └── save-conversation.py
+├── skills/
+│   ├── search-conversations/
+│   │   └── SKILL.md
+│   └── list-conversations/
+│       └── SKILL.md
 ├── conversation-index/
 │   ├── conv-*.md
 │   └── conv-*.jsonl
