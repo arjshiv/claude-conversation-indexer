@@ -57,6 +57,7 @@ fi
 
 HOOKS_DIR="$CLAUDE_DIR/hooks"
 BIN_DIR="$CLAUDE_DIR/bin"
+SKILLS_DIR="$CLAUDE_DIR/skills"
 INDEX_DIR="$CLAUDE_DIR/conversation-index"
 SETTINGS_FILE="$CLAUDE_DIR/settings.json"
 
@@ -78,6 +79,16 @@ fi
 if [ -f "$BIN_DIR/claude-conversations" ]; then
     rm "$BIN_DIR/claude-conversations"
     echo "Removed claude-conversations"
+fi
+
+# Remove skills
+if [ -d "$SKILLS_DIR/search-conversations" ]; then
+    rm -rf "$SKILLS_DIR/search-conversations"
+    echo "Removed search-conversations skill"
+fi
+if [ -d "$SKILLS_DIR/list-conversations" ]; then
+    rm -rf "$SKILLS_DIR/list-conversations"
+    echo "Removed list-conversations skill"
 fi
 
 # Note about settings
