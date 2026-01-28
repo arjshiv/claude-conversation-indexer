@@ -1,0 +1,10 @@
+# Conversation index (local data)
+conversation-index/
+.claude/conversation-index/
+
+# Backup files
+*.backup.*
+*.bak
+
+# macOS
+.DS_Store
